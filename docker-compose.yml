@@ -1,0 +1,16 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+    container_name: medicine_app
+    volumes:
+      - ./:/app
+    working_dir: /app
+    command: tail -f /dev/null  # Keep the container running
+    environment:
+      DB_HOST: host.docker.internal  # This connects to your host machine's MySQL from inside Docker
+      DB_DATABASE: webppl_db
+      DB_USERNAME: root
+      DB_PASSWORD: 
