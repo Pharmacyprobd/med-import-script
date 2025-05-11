@@ -29,7 +29,8 @@ try {
 }
 
 // Load CSV into array
-function loadCsvToArray($filename) {
+function loadCsvToArray($filename)
+{
     $rows = [];
     if (($handle = fopen($filename, "r")) !== false) {
         $header = fgetcsv($handle);
@@ -41,11 +42,12 @@ function loadCsvToArray($filename) {
     return $rows;
 }
 
-$generics = loadCsvToArray(__DIR__ . '/generics.csv');
-$brands   = loadCsvToArray(__DIR__ . '/brands.csv');
+$generics = loadCsvToArray(__DIR__ . '/exported_generics.csv');
+$brands   = loadCsvToArray(__DIR__ . '/exported_brands.csv');
 
 // LIKE search in array
-function findBestMatchId($input, $list) {
+function findBestMatchId($input, $list)
+{
     $input = strtolower(trim($input));
     $bestMatch = null;
     $longest = 0;
@@ -77,7 +79,7 @@ foreach ($rows as $row) {
     $data = array_combine($headers, $row);
 
     $name           = trim($data['name']);
-   
+
     $strength       = trim($data['Strength']);
     $slug           = trim($data['slug']);
     $meta_title     = trim($data['meta_title']);
@@ -86,28 +88,52 @@ foreach ($rows as $row) {
     $discount_type  = trim($data['discount_type']);
     $min_qty        = trim($data['Min Purchase Qty']) ?: 1;
     $stock          = trim($data['current_stock']) ?: 0;
-   
+    $unit = ucfirst(trim($data['unit'] ?? ''));
+
     $unit_price_raw = trim($data['unit_price']);
     $unit_price = $unit_price_raw ? round(floatval(str_replace(',', '', $unit_price_raw)), 2) : 0.00;
-    
+
     $generic_name           = trim($data['generic_id']);
     $brand_name           = trim($data['brand_id']);
 
     $generic_id     = findBestMatchId($generic_name, $generics);
     $brand_id       = findBestMatchId($brand_name, $brands);
+
     $category_id    = 1;
     $user_id        = 12;
+    $thumbnail_image_id_default = $meta_image =  870;
+    $choice_options = $attributes = $colors = '[]';
+    $cash_on_delivery = true;
+
 
     // Insert into products
     $stmt = $pdo->prepare("
         INSERT INTO products (
-            name, generic_id, strength, category_id,user_id, brand_id,
-            discount, discount_type, meta_title, meta_description,
-            min_qty, slug, current_stock,unit_price
+            name, 
+            generic_id, 
+            strength, 
+            category_id,
+            user_id, 
+            brand_id,
+            discount,
+             discount_type,
+             meta_img, 
+             meta_title, 
+             meta_description,
+            min_qty,
+            slug, 
+            current_stock,
+            unit,
+            unit_price,
+            thumbnail_img,
+            choice_options,
+            attributes,colors, 
+            cash_on_delivery
         ) VALUES (
             :name, :generic_id, :strength, :category_id, :user_id, :brand_id,
-            :discount, :discount_type, :meta_title, :meta_description,
-            :min_qty, :slug, :current_stock,:unit_price
+            :discount, :discount_type, :meta_img, :meta_title, :meta_description,
+            :min_qty, :slug, :current_stock,:unit,:unit_price, :thumbnail_img,
+            :choice_options, :attributes, :colors, :cash_on_delivery
         )
     ");
 
@@ -120,12 +146,19 @@ foreach ($rows as $row) {
         'brand_id'        => $brand_id,
         'discount'        => $discount,
         'discount_type'   => $discount_type,
+        'meta_img' => $meta_image,
         'meta_title'      => $meta_title,
-        'meta_description'=> $meta_desc,
+        'meta_description' => $meta_desc,
         'min_qty'         => $min_qty,
         'slug'            => $slug,
         'current_stock'   => $stock,
-        'unit_price'   => $unit_price
+        'unit' => $unit,
+        'unit_price'   => $unit_price,
+        'thumbnail_img' => $thumbnail_image_id_default,
+        'choice_options' => $choice_options,
+        'attributes' => $attributes,
+        'colors' => $colors,
+        'cash_on_delivery' => true
     ]);
 
     $product_id = $pdo->lastInsertId();
