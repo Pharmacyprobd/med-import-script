@@ -168,7 +168,7 @@ foreach ($rows as $key => $row) {
     }
     
 
-    $category_id    = 1;
+    $category_id    = 2;
     $user_id        = 12;
     $thumbnail_image_id_default = $meta_image =  870;
     $choice_options = $attributes = $colors = '[]';
