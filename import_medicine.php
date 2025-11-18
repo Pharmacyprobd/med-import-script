@@ -124,10 +124,8 @@ foreach ($rows as $key => $row) {
      $data['discount'] = 0.00;
      $data['unit'] = 'pc';
      $data['unit_price'] = $data['price'];
-
-     $data['meta_title'] = $data['meta_description'] = $name;
-
     $name           = trim($data['name']);
+    $data['meta_title'] = $data['meta_description'] = $name;
 
     $strength       = trim($data['strength']);
     $slug           = addSlugSuffix(makeSlug($name));
